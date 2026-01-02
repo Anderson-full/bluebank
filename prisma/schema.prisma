@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  cpf          String        @unique
+  password     String
+  balance      Float         @default(0)
+  
+  // NOVO CAMPO: Salva o ID do avatar selecionado (ex: "cat", "dog", "fox")
+  avatar       String        @default("cat")
+  
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  
+  // Relação: Um usuário tem várias transações
+  transactions Transaction[] 
+
+  @@map("users")
+}
+
+// NOVA TABELA: Histórico de Transações
+model Transaction {
+  id        String   @id @default(uuid())
+  type      String   // Ex: "DEPOSIT", "PIX_SENT", "PIX_RECEIVED"
+  value     Float
+  date      DateTime @default(now())
+  
+  // Quem é o dono dessa transação?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@map("transactions")
+}
